@@ -3,6 +3,10 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 let hasPlayedIntro = false;
 
+// Run the entrance signature stroke + fill at 0.70x speed.
+const ANIMATION_SPEED = 0.7;
+const s = (sec) => Number((sec / ANIMATION_SPEED).toFixed(3));
+
 export default function Preloader() {
   const prefersReducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(() => !hasPlayedIntro && !prefersReducedMotion);
@@ -14,7 +18,7 @@ export default function Preloader() {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const timer = setTimeout(() => setVisible(false), 720);
+    const timer = setTimeout(() => setVisible(false), Math.round(s(0.72) * 1000));
 
     return () => {
       clearTimeout(timer);
@@ -29,7 +33,7 @@ export default function Preloader() {
           key="preloader"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 0.98 }}
-          transition={{ duration: 0.18, ease: "easeInOut" }}
+          transition={{ duration: s(0.18), ease: "easeInOut" }}
           className="fixed inset-0 z-[9999] bg-[#f6f6f7] flex flex-col items-center justify-center select-none pointer-events-auto"
         >
           <motion.svg
@@ -42,7 +46,7 @@ export default function Preloader() {
             className="overflow-visible max-w-[85vw] max-h-[50vh]"
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.15 }}
+            transition={{ duration: s(0.15) }}
           >
             <g
               transform="translate(0.000000,600.000000) scale(0.100000,-0.100000)"
@@ -58,9 +62,9 @@ export default function Preloader() {
                 initial={{ pathLength: 0, opacity: 0, fillOpacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1, fillOpacity: 1 }}
                 transition={{
-                  pathLength: { duration: 0.45, ease: [0.65, 0, 0.35, 1], delay: 0.04 },
-                  opacity: { duration: 0.12, delay: 0.04 },
-                  fillOpacity: { duration: 0.16, delay: 0.28, ease: "easeIn" },
+                  pathLength: { duration: s(0.45), ease: [0.65, 0, 0.35, 1], delay: s(0.04) },
+                  opacity: { duration: s(0.12), delay: s(0.04) },
+                  fillOpacity: { duration: s(0.16), delay: s(0.28), ease: "easeIn" },
                 }}
               />
 
@@ -75,9 +79,9 @@ export default function Preloader() {
                 initial={{ pathLength: 0, opacity: 0, fillOpacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1, fillOpacity: 1 }}
                 transition={{
-                  pathLength: { duration: 0.32, ease: [0.65, 0, 0.35, 1], delay: 0.1 },
-                  opacity: { duration: 0.12, delay: 0.1 },
-                  fillOpacity: { duration: 0.16, delay: 0.3, ease: "easeIn" },
+                  pathLength: { duration: s(0.32), ease: [0.65, 0, 0.35, 1], delay: s(0.1) },
+                  opacity: { duration: s(0.12), delay: s(0.1) },
+                  fillOpacity: { duration: s(0.16), delay: s(0.3), ease: "easeIn" },
                 }}
               />
 
@@ -92,9 +96,9 @@ export default function Preloader() {
                 initial={{ pathLength: 0, opacity: 0, fillOpacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1, fillOpacity: 1 }}
                 transition={{
-                  pathLength: { duration: 0.48, ease: [0.65, 0, 0.35, 1], delay: 0.2 },
-                  opacity: { duration: 0.12, delay: 0.2 },
-                  fillOpacity: { duration: 0.16, delay: 0.44, ease: "easeIn" },
+                  pathLength: { duration: s(0.48), ease: [0.65, 0, 0.35, 1], delay: s(0.2) },
+                  opacity: { duration: s(0.12), delay: s(0.2) },
+                  fillOpacity: { duration: s(0.16), delay: s(0.44), ease: "easeIn" },
                 }}
               />
             </g>
