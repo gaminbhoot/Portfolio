@@ -22,12 +22,21 @@ const InteractiveMarqueeRow = forwardRef(function InteractiveMarqueeRow(
   },
   ref
 ) {
+  const containerRef = useRef(null);
   const trackRef = useRef(null);
   const isDraggingRef = useRef(false);
   const startXRef = useRef(0);
   const scrollPosRef = useRef(0);
   const singleWidthRef = useRef(0);
   const xPos = useMotionValue(0);
+  const [inView, setInView] = useState(false);
+  const [docHidden, setDocHidden] = useState(() =>
+    typeof document !== "undefined" ? document.hidden : false
+  );
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   const applyOffset = (offset) => {
     const w = singleWidthRef.current;
@@ -52,14 +61,52 @@ const InteractiveMarqueeRow = forwardRef(function InteractiveMarqueeRow(
       }
     };
     updateWidth();
-    window.addEventListener("resize", updateWidth);
-    return () => window.removeEventListener("resize", updateWidth);
+    let ro;
+    if (typeof ResizeObserver !== "undefined" && trackRef.current) {
+      ro = new ResizeObserver(updateWidth);
+      ro.observe(trackRef.current);
+    } else {
+      window.addEventListener("resize", updateWidth, { passive: true });
+    }
+    return () => {
+      if (ro) ro.disconnect();
+      else window.removeEventListener("resize", updateWidth);
+    };
   }, [items, direction, xPos]);
 
   useEffect(() => {
-    let animId;
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setInView(Boolean(entry && entry.isIntersecting));
+      },
+      { rootMargin: "120px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onVisibility = () => setDocHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onMotionChange = (e) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onMotionChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      mq.removeEventListener("change", onMotionChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (paused || !inView || docHidden || reducedMotion) return;
+    let animId = 0;
     const step = () => {
-      if (!paused && !isDraggingRef.current && singleWidthRef.current > 0) {
+      if (!isDraggingRef.current && singleWidthRef.current > 0) {
         applyOffset(direction === "left" ? -speed : speed);
       }
       animId = requestAnimationFrame(step);
@@ -67,7 +114,7 @@ const InteractiveMarqueeRow = forwardRef(function InteractiveMarqueeRow(
     animId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(animId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, direction, speed]);
+  }, [paused, direction, speed, inView, docHidden, reducedMotion]);
 
   useImperativeHandle(ref, () => ({
     scrollBy(delta) {
@@ -95,6 +142,7 @@ const InteractiveMarqueeRow = forwardRef(function InteractiveMarqueeRow(
 
   return (
     <div
+      ref={containerRef}
       onMouseLeave={() => {
         isDraggingRef.current = false;
       }}
@@ -197,6 +245,10 @@ export default function MinimalHome() {
   const navigate = useNavigate();
   const [direction, setDirection] = useState(0);
   const prevHoveredRef = useRef(null);
+  const hoveredRef = useRef(hovered);
+  hoveredRef.current = hovered;
+  const projectsListRef = useRef(null);
+  const projectsInViewRef = useRef(false);
   const mousePosRef = useRef({ x: -1000, y: -1000 });
   const mouseX = useMotionValue(-1000);
   const mouseY = useMotionValue(-1000);
@@ -204,6 +256,11 @@ export default function MinimalHome() {
   const springY = useSpring(mouseY, { stiffness: 300, damping: 30, mass: 0.8 });
   const [secretClicks, setSecretClicks] = useState([]);
   const secretCode = ["hero", "projects", "skill-0", "skill-2", "skill-1"];
+
+  const setHoveredState = (nextIdx) => {
+    hoveredRef.current = nextIdx;
+    setHovered(nextIdx);
+  };
 
   const updateCoordinates = (clientX, clientY, immediate = false) => {
     if (typeof clientX !== "number" || typeof clientY !== "number") return;
@@ -224,13 +281,21 @@ export default function MinimalHome() {
   };
 
   const handleMouseMove = (e) => {
-    updateCoordinates(e.clientX, e.clientY);
+    if (hoveredRef.current !== null) {
+      updateCoordinates(e.clientX, e.clientY);
+    } else {
+      mousePosRef.current = { x: e.clientX, y: e.clientY };
+    }
   };
 
-  // Global mousemove tracker so coordinates are always synced before hover
+  // Track pointer position cheaply; only drive preview springs when a project row is hovered
   useEffect(() => {
     const onGlobalMouseMove = (e) => {
-      updateCoordinates(e.clientX, e.clientY);
+      if (hoveredRef.current !== null) {
+        updateCoordinates(e.clientX, e.clientY);
+      } else {
+        mousePosRef.current = { x: e.clientX, y: e.clientY };
+      }
     };
 
     window.addEventListener("mousemove", onGlobalMouseMove, { passive: true });
@@ -239,9 +304,13 @@ export default function MinimalHome() {
 
   const handleHover = (idx, e) => {
     if (e && typeof e.clientX === "number" && typeof e.clientY === "number") {
-      updateCoordinates(e.clientX, e.clientY, mouseX.get() < -500);
+      updateCoordinates(
+        e.clientX,
+        e.clientY,
+        hoveredRef.current === null || mouseX.get() < -500
+      );
     }
-    if (idx !== hovered) {
+    if (idx !== hoveredRef.current) {
       const prev = prevHoveredRef.current;
       if (prev !== null && idx !== null) {
         setDirection(idx > prev ? 1 : -1);
@@ -249,35 +318,73 @@ export default function MinimalHome() {
         setDirection(0);
       }
       prevHoveredRef.current = idx;
-      setHovered(idx);
+      setHoveredState(idx);
     }
   };
 
-  // Detect project row when scrolling with stationary cursor
+  // Detect project row when scrolling with stationary cursor (throttled & scoped to #projects-list)
   useEffect(() => {
-    const handleScrollHover = () => {
+    const listEl = projectsListRef.current;
+    let io;
+    if (listEl && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          projectsInViewRef.current = Boolean(entry && entry.isIntersecting);
+        },
+        { rootMargin: "120px 0px" }
+      );
+      io.observe(listEl);
+    } else {
+      projectsInViewRef.current = true;
+    }
+
+    let rafId = 0;
+    const evaluateScrollHover = () => {
+      rafId = 0;
       const { x, y } = mousePosRef.current;
       if (x < 0 || y < 0) return;
+      const currentHovered = hoveredRef.current;
+      if (!projectsInViewRef.current && currentHovered === null) return;
+
+      if (listEl) {
+        const rect = listEl.getBoundingClientRect();
+        const inside =
+          x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+        if (!inside) {
+          if (currentHovered !== null) {
+            prevHoveredRef.current = null;
+            setHoveredState(null);
+          }
+          return;
+        }
+      }
+
       const el = document.elementFromPoint(x, y);
       const row = el?.closest("[data-project-index]");
       if (row) {
         const idx = parseInt(row.getAttribute("data-project-index"), 10);
-        if (!isNaN(idx) && idx !== hovered) {
-          updateCoordinates(x, y);
+        if (!isNaN(idx) && idx !== currentHovered) {
+          updateCoordinates(x, y, currentHovered === null);
           handleHover(idx);
         }
-      } else {
-        const list = document.getElementById("projects-list");
-        if (list && !list.contains(el) && hovered !== null) {
-          prevHoveredRef.current = null;
-          setHovered(null);
-        }
+      } else if (listEl && !listEl.contains(el) && currentHovered !== null) {
+        prevHoveredRef.current = null;
+        setHoveredState(null);
       }
     };
 
+    const handleScrollHover = () => {
+      if (!projectsInViewRef.current && hoveredRef.current === null) return;
+      if (!rafId) rafId = requestAnimationFrame(evaluateScrollHover);
+    };
+
     window.addEventListener("scroll", handleScrollHover, { passive: true });
-    return () => window.removeEventListener("scroll", handleScrollHover);
-  }, [hovered]);
+    return () => {
+      window.removeEventListener("scroll", handleScrollHover);
+      if (rafId) cancelAnimationFrame(rafId);
+      if (io) io.disconnect();
+    };
+  }, []);
 
   const handleProjectClick = (id) => {
     // Save scroll position to restore when coming back from project
@@ -520,7 +627,7 @@ export default function MinimalHome() {
             Selected Projects
           </motion.h2>
 
-          <div id="projects-list" className="relative" onMouseMove={handleMouseMove} onMouseLeave={() => { prevHoveredRef.current = null; setHovered(null); }}>
+          <div id="projects-list" ref={projectsListRef} className="relative" onMouseMove={handleMouseMove} onMouseLeave={() => { prevHoveredRef.current = null; setHoveredState(null); }}>
             {/* Hover preview — window fixed, content pages inside like bencodes */}
             <AnimatePresence>
               {hovered !== null && (
@@ -530,8 +637,8 @@ export default function MinimalHome() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ type: "spring", stiffness: 320, damping: 26, mass: 0.85 }}
-                  className="pointer-events-none hidden md:[@media(hover:hover)]:block fixed z-10 w-[385px] aspect-[16/9] rounded-xl overflow-hidden shadow-2xl border border-black/5 bg-black"
-                  style={{ left: springX, top: springY }}
+                  className="pointer-events-none hidden md:[@media(hover:hover)]:block fixed left-0 top-0 z-10 w-[385px] aspect-[16/9] rounded-xl overflow-hidden shadow-2xl border border-black/5 bg-black will-change-transform"
+                  style={{ x: springX, y: springY }}
                 >
                   <div className="relative w-full h-full overflow-hidden">
                     <AnimatePresence mode="popLayout" custom={direction} initial={false}>

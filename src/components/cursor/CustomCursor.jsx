@@ -56,6 +56,7 @@ export default function CustomCursor() {
   const sx = useSpring(x, SPRING);
   const sy = useSpring(y, SPRING);
   const pointerRef = useRef({ x: -100, y: -100 });
+  const visibleRef = useRef(false);
   const scrollRafRef = useRef(null);
 
   useEffect(() => {
@@ -69,6 +70,7 @@ export default function CustomCursor() {
 
     const onMove = (e) => {
       pointerRef.current = { x: e.clientX, y: e.clientY };
+      visibleRef.current = true;
       x.set(e.clientX);
       y.set(e.clientY);
       setVisible(true);
@@ -80,15 +82,25 @@ export default function CustomCursor() {
     // position (rAF-throttled) to avoid a stale expanded ring.
     const reevaluate = () => {
       scrollRafRef.current = null;
+      if (!visibleRef.current || pointerRef.current.x < 0 || pointerRef.current.y < 0) return;
       applyHover(document.elementFromPoint(pointerRef.current.x, pointerRef.current.y));
     };
     const onScroll = () => {
+      if (!visibleRef.current || pointerRef.current.x < 0 || pointerRef.current.y < 0) return;
       if (scrollRafRef.current) return;
       scrollRafRef.current = requestAnimationFrame(reevaluate);
     };
 
-    const onLeave = () => setVisible(false);
+    const onLeave = () => {
+      visibleRef.current = false;
+      if (scrollRafRef.current) {
+        cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+      setVisible(false);
+    };
     const onEnter = () => {
+      visibleRef.current = true;
       setVisible(true);
       reevaluate();
     };
