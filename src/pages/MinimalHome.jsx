@@ -203,12 +203,6 @@ const executionSkills = [
 ];
 
 export default function MinimalHome() {
-  const [asciiArt, setAsciiArt] = React.useState("");
-
-  React.useEffect(() => {
-    fetch("/jay-ascii.txt").then(r => r.text()).then(t => setAsciiArt(t)).catch(()=>{});
-  }, []);
-
   // Skills zone: while the cursor is anywhere inside #skills, wheel input
   // scrolls the marquees only. Non-passive native listener (React wheel
   // handlers are passive, so preventDefault there can't stop page scroll).
@@ -504,24 +498,46 @@ export default function MinimalHome() {
       <Preloader />
       {/* ——— HERO ——— clean monotone aesthetic */}
       <section id="hero" className="w-full min-h-screen flex flex-col justify-center items-center relative overflow-hidden" style={{ background: "var(--landing-bg-image)", backgroundColor: "var(--dark)" }}>
-        {asciiArt && (
-          <pre className="absolute -inset-[10%] flex items-center justify-center pointer-events-none select-none overflow-hidden p-0 opacity-[0.16] text-[11px] leading-[15px] tracking-[-0.02em] font-mono whitespace-pre z-0" style={{ color: "white", fontFamily: "'Courier New', monospace", transform: "scale(1.24)" }} aria-hidden>{asciiArt}</pre>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/50 pointer-events-none z-[2]" />
+        <div
+          className="absolute inset-0 pointer-events-none select-none overflow-hidden z-0"
+          aria-hidden="true"
+        >
+          <img
+            src="/jay-hero.webp"
+            alt=""
+            width={1500}
+            height={2000}
+            decoding="async"
+            style={{
+              left: "50%",
+              top: "50%",
+              transform: "translate(-48.5%, -41%)",
+            }}
+            className="absolute w-[max(214vw,128vh)] md:w-[max(90vw,138vh)] max-w-none h-auto opacity-[0.26] mix-blend-screen"
+          />
+        </div>
+        <div
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.42)_0%,transparent_72%)] pointer-events-none z-[1]"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/55 pointer-events-none z-[2]"
+          aria-hidden="true"
+        />
         
         <motion.div
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, ease: [0.25, 0.1, 0.25, 1], delay: 0.1 }}
-          className="relative z-10 max-w-[1000px] px-4 w-full text-center"
+          className="relative z-10 max-w-[1000px] px-4 w-full text-center mt-[16vh] md:mt-[26vh]"
         >
           <h1 className="khula-semibold text-6xl max-sm:text-[10vw] leading-[1.1] text-white cursor-pointer" onClick={() => handleSecretClick("hero")}>
             I build and experiment with
             <br />
             <span className="text-[var(--gray-1)]">AI products</span> for real-world use.
           </h1>
-          <div className="mt-[10vh] max-w-[500px] mx-auto">
-            <p className="text-gray-3 poppins-light-italic mb-1 select-none text-sm">This is me.</p>
+          <div className="mt-[4.5vh] md:mt-[5vh] max-w-[500px] mx-auto">
+            <p className="text-[var(--gray-1)] poppins-light-italic mb-1 select-none text-sm">This is me.</p>
             <hr className="bg-[var(--gray-3)] origin-left w-full border-none h-px" />
             <p className="mt-4 text-[var(--gray-1)] poppins-light leading-[123%] text-sm text-center">
               {getAge()}-year-old CS student from Noida specializing in AI/ML.
