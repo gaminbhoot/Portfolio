@@ -301,7 +301,9 @@ export default function MinimalHome() {
     } else {
       sessionStorage.removeItem("projectsScrollY");
       sessionStorage.removeItem("shouldRestoreScroll");
-      window.scrollTo(0, 0);
+      const section = document.getElementById(window.location.hash.slice(1));
+      if (section) section.scrollIntoView();
+      else window.scrollTo(0, 0);
     }
   }, []);
 
@@ -391,7 +393,7 @@ export default function MinimalHome() {
   // Keep your titles but style exactly like MeetMate/fishtrack/TCG-Home/Portfolio
 
   return (
-    <div className="bg-white text-black overflow-x-hidden">
+    <div className="portfolio-home bg-white text-black overflow-x-hidden">
       <Preloader />
       {/* ——— HERO ——— clean monotone aesthetic */}
       <section id="hero" className="w-full min-h-screen flex flex-col justify-center items-center relative overflow-hidden" style={{ background: "var(--landing-bg-image)", backgroundColor: "var(--dark)" }}>

@@ -3,6 +3,15 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 import Lenis from "lenis";
 import CustomCursor from "./cursor/CustomCursor";
+import ScrollRail from "./ScrollRail";
+
+const homeSections = [
+  { name: "Home", id: "hero" },
+  { name: "About", id: "about" },
+  { name: "Projects", id: "projects" },
+  { name: "Skills", id: "skills" },
+  { name: "Contact", id: "contact" },
+];
 
 export default function MinimalLayout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -11,6 +20,7 @@ export default function MinimalLayout({ children }) {
   const lenisRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const isHome = location.pathname === "/";
 
   // Detect when scroll passes the dark hero section onto the light sections
   useEffect(() => {
@@ -116,6 +126,19 @@ export default function MinimalLayout({ children }) {
     }
   };
 
+  const handleScrub = (percentage) => {
+    const limit = document.documentElement.scrollHeight - window.innerHeight;
+    const top = limit * percentage / 100;
+    const lenis = lenisRef.current;
+
+    if (lenis) {
+      if (lenis.limit !== limit) lenis.resize();
+      lenis.scrollTo(top, { immediate: true });
+    } else {
+      window.scrollTo(0, top);
+    }
+  };
+
   // Lock scroll when menu open like bencodes — also stop Lenis
   useEffect(() => {
     if (menuOpen) {
@@ -195,6 +218,7 @@ export default function MinimalLayout({ children }) {
         }`}
         style={{ transitionTimingFunction: "cubic-bezier(0.79, 0.35, 0.26, 1)" }}
         aria-hidden={!menuOpen}
+        inert={menuOpen ? undefined : ""}
       >
         {/* Drawer Header */}
         <div className="flex justify-end p-6 sm:p-8">
@@ -213,12 +237,7 @@ export default function MinimalLayout({ children }) {
           <div className="space-y-4">
             <h3 className="text-xs uppercase tracking-widest text-gray-400 font-semibold khula-light">Menu</h3>
             <ul className="space-y-3">
-              {[
-                { name: "Home", id: "hero" },
-                { name: "About Me", id: "about" },
-                { name: "Projects", id: "projects" },
-                { name: "Contact", id: "contact" },
-              ].map((o) => (
+              {homeSections.map((o) => (
                 <li key={o.id}>
                   <a
                     href={`#${o.id}`}
@@ -274,6 +293,10 @@ export default function MinimalLayout({ children }) {
           <p className="text-xs text-gray-400 mt-4 poppins-light">© Jay Joshi</p>
         </div>
       </div>
+
+      {isHome && !menuOpen && (
+        <ScrollRail sections={homeSections} onScrub={handleScrub} />
+      )}
 
       <main id="main" className="flex-1">
         {children}
