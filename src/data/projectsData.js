@@ -6,7 +6,7 @@ export const projectsData = [
     title: "SysAware ML Optimizer",
     category: "Distributed Systems & Machine Learning",
     year: "2026",
-    thumbnail: "/images/sysaware/thumb.png",
+    thumbnail: "/images/sysaware/thumb.webp",
     heroImage: "/images/sysaware/hero.png",
     githubLink: "https://github.com/gaminbhoot/sysaware-ml-optimizer",
     

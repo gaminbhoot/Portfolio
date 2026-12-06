@@ -5,6 +5,7 @@ import { ArrowDownRight, Download } from "lucide-react";
 import { projectsData } from "../data/projectsData";
 import { usePageMeta } from "../lib/usePageMeta";
 import CurveWipe from "../components/CurveWipe";
+import Preloader from "../components/Preloader";
 
 // Interactive kinetic marquee row with drag scrolling. Auto-play pause and
 // wheel control live in the parent skills zone (whole section), which drives
@@ -197,7 +198,6 @@ export default function MinimalHome() {
   const [direction, setDirection] = useState(0);
   const prevHoveredRef = useRef(null);
   const mousePosRef = useRef({ x: -1000, y: -1000 });
-  const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
   const mouseX = useMotionValue(-1000);
   const mouseY = useMotionValue(-1000);
   const springX = useSpring(mouseX, { stiffness: 300, damping: 30, mass: 0.8 });
@@ -208,7 +208,6 @@ export default function MinimalHome() {
   const updateCoordinates = (clientX, clientY, immediate = false) => {
     if (typeof clientX !== "number" || typeof clientY !== "number") return;
     mousePosRef.current = { x: clientX, y: clientY };
-    setMousePos({ x: clientX, y: clientY });
 
     const targetX = Math.min(window.innerWidth - 410, Math.max(20, clientX + 24));
     const targetY = Math.min(window.innerHeight - 240, Math.max(20, clientY - 140));
@@ -363,15 +362,19 @@ export default function MinimalHome() {
 
   // Close modal on Escape + lock scroll
   useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") setEmailModalOpen(false); };
-    if (emailModalOpen) {
-      window.addEventListener("keydown", onKey);
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-      if (modalStatus === "success" || modalStatus === "error") setTimeout(() => setModalStatus("idle"), 300);
+    if (!emailModalOpen) {
+      if (modalStatus !== "success" && modalStatus !== "error") return;
+      const timer = setTimeout(() => setModalStatus("idle"), 300);
+      return () => clearTimeout(timer);
     }
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+
+    const onKey = (e) => { if (e.key === "Escape") setEmailModalOpen(false); };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
   }, [emailModalOpen, modalStatus]);
 
   // Clean mapped projects in minimal list style
@@ -389,6 +392,7 @@ export default function MinimalHome() {
 
   return (
     <div className="bg-white text-black overflow-x-hidden">
+      <Preloader />
       {/* ——— HERO ——— clean monotone aesthetic */}
       <section id="hero" className="w-full min-h-screen flex flex-col justify-center items-center relative overflow-hidden" style={{ background: "var(--landing-bg-image)", backgroundColor: "var(--dark)" }}>
         {asciiArt && (
@@ -524,7 +528,7 @@ export default function MinimalHome() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ type: "spring", stiffness: 320, damping: 26, mass: 0.85 }}
-                  className="pointer-events-none hidden md:block fixed z-10 w-[385px] aspect-[16/9] rounded-xl overflow-hidden shadow-2xl border border-black/5 bg-black"
+                  className="pointer-events-none hidden md:[@media(hover:hover)]:block fixed z-10 w-[385px] aspect-[16/9] rounded-xl overflow-hidden shadow-2xl border border-black/5 bg-black"
                   style={{ left: springX, top: springY }}
                 >
                   <div className="relative w-full h-full overflow-hidden">
@@ -543,6 +547,7 @@ export default function MinimalHome() {
                         transition={{ type: "spring", stiffness: 360, damping: 30, mass: 0.9 }}
                         src={rows[hovered].image}
                         alt=""
+                        decoding="async"
                         className="absolute inset-0 w-full h-full object-cover"
                       />
                     </AnimatePresence>
@@ -564,7 +569,7 @@ export default function MinimalHome() {
                   onMouseEnter={(e) => handleHover(idx, e)}
                   onMouseMove={(e) => updateCoordinates(e.clientX, e.clientY)}
                   onClick={() => handleProjectClick(r.id)}
-                  className="group relative flex items-center justify-between py-12 border-t border-black/20 last:border-b cursor-pointer"
+                  className="group relative flex flex-wrap items-center justify-between py-8 md:py-12 border-t border-black/20 last:border-b cursor-pointer"
                   style={{ borderColor: hovered === idx ? "black" : "rgba(0,0,0,0.2)" }}
                 >
                   <div className="flex items-baseline gap-3">
@@ -578,6 +583,13 @@ export default function MinimalHome() {
                   </span>
                   {/* Mobile category below */}
                   <span className="md:hidden absolute bottom-3 right-0 text-xs poppins-light" style={{ color: "#888" }}>{r.category}</span>
+                  <img
+                    src={r.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="mt-4 aspect-video w-full rounded-lg object-cover md:[@media(hover:hover)]:hidden"
+                  />
                 </motion.div>
               ))}
             </div>

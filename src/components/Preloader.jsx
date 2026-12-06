@@ -1,50 +1,35 @@
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { hasPlayedIntro, markIntroPlayed } from "./preloaderState";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
-export { hasPlayedIntro } from "./preloaderState";
+let hasPlayedIntro = false;
 
-export default function Preloader({ onLoadingComplete }) {
-  const [shouldPlay] = useState(() => !hasPlayedIntro);
-  const [visible, setVisible] = useState(shouldPlay);
+export default function Preloader() {
+  const prefersReducedMotion = useReducedMotion();
+  const [visible, setVisible] = useState(() => !hasPlayedIntro && !prefersReducedMotion);
 
   useEffect(() => {
-    if (!shouldPlay) {
-      document.body.style.overflow = "";
-      if (onLoadingComplete) onLoadingComplete();
-      return;
-    }
+    if (!visible) return;
 
-    markIntroPlayed();
-
-    // Lock scrolling while preloader is active
+    hasPlayedIntro = true;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const timer = setTimeout(() => {
-      setVisible(false);
-    }, 1700);
+    const timer = setTimeout(() => setVisible(false), 720);
 
     return () => {
       clearTimeout(timer);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     };
-  }, [shouldPlay, onLoadingComplete]);
-
-  if (!shouldPlay) return null;
-
-  const handleExitComplete = () => {
-    document.body.style.overflow = "";
-    onLoadingComplete?.();
-  };
+  }, [visible]);
 
   return (
-    <AnimatePresence onExitComplete={handleExitComplete}>
+    <AnimatePresence>
       {visible && (
         <motion.div
           key="preloader"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 0.98 }}
-          transition={{ duration: 0.45, ease: "easeInOut" }}
+          transition={{ duration: 0.18, ease: "easeInOut" }}
           className="fixed inset-0 z-[9999] bg-[#f6f6f7] flex flex-col items-center justify-center select-none pointer-events-auto"
         >
           <motion.svg
@@ -53,10 +38,11 @@ export default function Preloader({ onLoadingComplete }) {
             viewBox="20 260 540 350"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
             className="overflow-visible max-w-[85vw] max-h-[50vh]"
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.15 }}
           >
             <g
               transform="translate(0.000000,600.000000) scale(0.100000,-0.100000)"
@@ -72,9 +58,9 @@ export default function Preloader({ onLoadingComplete }) {
                 initial={{ pathLength: 0, opacity: 0, fillOpacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1, fillOpacity: 1 }}
                 transition={{
-                  pathLength: { duration: 1.1, ease: [0.65, 0, 0.35, 1], delay: 0.1 },
-                  opacity: { duration: 0.3, delay: 0.1 },
-                  fillOpacity: { duration: 0.4, delay: 0.7, ease: "easeIn" },
+                  pathLength: { duration: 0.45, ease: [0.65, 0, 0.35, 1], delay: 0.04 },
+                  opacity: { duration: 0.12, delay: 0.04 },
+                  fillOpacity: { duration: 0.16, delay: 0.28, ease: "easeIn" },
                 }}
               />
 
@@ -89,9 +75,9 @@ export default function Preloader({ onLoadingComplete }) {
                 initial={{ pathLength: 0, opacity: 0, fillOpacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1, fillOpacity: 1 }}
                 transition={{
-                  pathLength: { duration: 0.8, ease: [0.65, 0, 0.35, 1], delay: 0.25 },
-                  opacity: { duration: 0.3, delay: 0.25 },
-                  fillOpacity: { duration: 0.4, delay: 0.75, ease: "easeIn" },
+                  pathLength: { duration: 0.32, ease: [0.65, 0, 0.35, 1], delay: 0.1 },
+                  opacity: { duration: 0.12, delay: 0.1 },
+                  fillOpacity: { duration: 0.16, delay: 0.3, ease: "easeIn" },
                 }}
               />
 
@@ -106,9 +92,9 @@ export default function Preloader({ onLoadingComplete }) {
                 initial={{ pathLength: 0, opacity: 0, fillOpacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1, fillOpacity: 1 }}
                 transition={{
-                  pathLength: { duration: 1.2, ease: [0.65, 0, 0.35, 1], delay: 0.5 },
-                  opacity: { duration: 0.3, delay: 0.5 },
-                  fillOpacity: { duration: 0.4, delay: 1.1, ease: "easeIn" },
+                  pathLength: { duration: 0.48, ease: [0.65, 0, 0.35, 1], delay: 0.2 },
+                  opacity: { duration: 0.12, delay: 0.2 },
+                  fillOpacity: { duration: 0.16, delay: 0.44, ease: "easeIn" },
                 }}
               />
             </g>
