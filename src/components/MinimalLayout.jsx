@@ -22,31 +22,54 @@ export default function MinimalLayout({ children }) {
   const navigate = useNavigate();
   const isHome = location.pathname === "/";
 
-  // Detect when scroll passes the dark hero section onto the light sections
+  // Detect when scroll passes the dark hero section onto the light sections using cached geometry
   useEffect(() => {
     if (location.pathname !== "/") {
       setIsOverLightSection(false);
       return;
     }
 
-    const checkScrollPosition = () => {
+    let threshold = window.innerHeight * 0.7;
+
+    const measureThreshold = () => {
       const aboutEl = document.getElementById("about");
       if (aboutEl) {
-        const rect = aboutEl.getBoundingClientRect();
-        // Transition when top of light section reaches near top navigation area (~60px)
-        setIsOverLightSection(rect.top <= 60);
+        const docTop = aboutEl.getBoundingClientRect().top + window.scrollY;
+        threshold = docTop - 60;
       } else {
-        setIsOverLightSection(window.scrollY > window.innerHeight * 0.7);
+        threshold = window.innerHeight * 0.7;
       }
+      checkScrollPosition();
     };
 
-    checkScrollPosition();
+    const checkScrollPosition = () => {
+      const next = window.scrollY >= threshold;
+      setIsOverLightSection((prev) => (prev === next ? prev : next));
+    };
+
+    measureThreshold();
     window.addEventListener("scroll", checkScrollPosition, { passive: true });
-    window.addEventListener("resize", checkScrollPosition, { passive: true });
+    window.addEventListener("resize", measureThreshold, { passive: true });
+
+    let ro;
+    const aboutEl = document.getElementById("about");
+    if (typeof ResizeObserver !== "undefined" && aboutEl) {
+      ro = new ResizeObserver(measureThreshold);
+      ro.observe(aboutEl);
+    }
+
+    const fonts = document.fonts;
+    if (fonts && fonts.addEventListener) {
+      fonts.addEventListener("loadingdone", measureThreshold);
+    }
 
     return () => {
       window.removeEventListener("scroll", checkScrollPosition);
-      window.removeEventListener("resize", checkScrollPosition);
+      window.removeEventListener("resize", measureThreshold);
+      if (ro) ro.disconnect();
+      if (fonts && fonts.removeEventListener) {
+        fonts.removeEventListener("loadingdone", measureThreshold);
+      }
     };
   }, [location.pathname]);
 
@@ -60,27 +83,70 @@ export default function MinimalLayout({ children }) {
     }
   }, [location.pathname]);
 
-  // Lenis smooth scroll — desktop only (allows native momentum touch scroll on mobile)
+  // Lenis smooth scroll — desktop only (respects reduced motion and pauses when tab hidden)
   useEffect(() => {
     const isTouch = window.matchMedia("(pointer: coarse)").matches || ("ontouchstart" in window);
     if (isTouch) return;
 
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    lenisRef.current = lenis;
-    let reqId;
-    function raf(time) {
-      lenis.raf(time);
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let lenis = null;
+    let reqId = 0;
+
+    const stopRaf = () => {
+      if (reqId) {
+        cancelAnimationFrame(reqId);
+        reqId = 0;
+      }
+    };
+
+    const raf = (time) => {
+      if (lenis) lenis.raf(time);
       reqId = requestAnimationFrame(raf);
-    }
-    reqId = requestAnimationFrame(raf);
-    return () => {
-      cancelAnimationFrame(reqId);
-      lenis.destroy();
+    };
+
+    const startRaf = () => {
+      if (!lenis || document.hidden || reqId) return;
+      reqId = requestAnimationFrame(raf);
+    };
+
+    const teardownLenis = () => {
+      stopRaf();
+      if (lenis) {
+        lenis.destroy();
+        lenis = null;
+      }
       lenisRef.current = null;
+    };
+
+    const setupLenis = () => {
+      if (motionQuery.matches || lenis) return;
+      lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
+      lenisRef.current = lenis;
+      startRaf();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stopRaf();
+      else startRaf();
+    };
+
+    const onMotionChange = (e) => {
+      if (e.matches) teardownLenis();
+      else setupLenis();
+    };
+
+    setupLenis();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    motionQuery.addEventListener("change", onMotionChange);
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      motionQuery.removeEventListener("change", onMotionChange);
+      teardownLenis();
     };
   }, []);
 
@@ -123,19 +189,6 @@ export default function MinimalLayout({ children }) {
       setTimeout(scrollToTarget, 400);
     } else {
       setTimeout(scrollToTarget, 300);
-    }
-  };
-
-  const handleScrub = (percentage) => {
-    const limit = document.documentElement.scrollHeight - window.innerHeight;
-    const top = limit * percentage / 100;
-    const lenis = lenisRef.current;
-
-    if (lenis) {
-      if (lenis.limit !== limit) lenis.resize();
-      lenis.scrollTo(top, { immediate: true });
-    } else {
-      window.scrollTo(0, top);
     }
   };
 
@@ -294,8 +347,8 @@ export default function MinimalLayout({ children }) {
         </div>
       </div>
 
-      {isHome && !menuOpen && (
-        <ScrollRail sections={homeSections} onScrub={handleScrub} />
+      {isHome && (
+        <ScrollRail sections={homeSections} lenisRef={lenisRef} hidden={menuOpen} />
       )}
 
       <main id="main" className="flex-1">
