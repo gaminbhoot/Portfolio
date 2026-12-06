@@ -12,7 +12,7 @@ const LAYOUT = {
   minorPct: 1,
   labelPct: 5,
   thresholdPct: 14,
-  headingPx: 34,
+  headingPx: 30,
   ridingPx: 20,
   queuePx: 16,
   topPad: 24,
