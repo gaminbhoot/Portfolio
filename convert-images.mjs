@@ -5,6 +5,11 @@ import { join, extname, basename, dirname } from 'path';
 const IMAGES_ROOT = './public';
 const DEFAULT_QUALITY = 82;
 
+const SKIP_FILES = new Set([
+  // Monochrome halftone portrait is palette-quantized lossless WebP; lossy DCT bloats it ~6x.
+  'jay-hero.webp',
+]);
+
 const QUALITY_MAP = {
   'grain.webp': 25,
   'jay1.webp': 80,
@@ -12,6 +17,7 @@ const QUALITY_MAP = {
 
 const RESIZE_MAP = {
   'jay1.webp': { width: 376, withoutEnlargement: true },
+  'hero.webp': { width: 1600, withoutEnlargement: true },
   'thumb.webp': { width: 800, withoutEnlargement: true },
   'preview.webp': { width: 800, withoutEnlargement: true },
 };
@@ -37,6 +43,11 @@ let converted = 0, skipped = 0, saved = 0;
 for (const file of files) {
   const outPath = join(dirname(file), basename(file, extname(file)) + '.webp');
   const outFilename = basename(outPath);
+  if (SKIP_FILES.has(outFilename)) {
+    skipped++;
+    console.log(`- ${file.replace(IMAGES_ROOT, '')} — skipped (protected asset)`);
+    continue;
+  }
   const quality = QUALITY_MAP[outFilename] ?? DEFAULT_QUALITY;
   const resizeOptions = RESIZE_MAP[outFilename];
 

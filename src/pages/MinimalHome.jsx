@@ -2,7 +2,7 @@ import React, { forwardRef, useImperativeHandle, useState, useRef, useEffect } f
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowDownRight, Download } from "lucide-react";
-import { projectsData } from "../data/projectsData";
+import { projectsSummary } from "../data/projectsSummary.js";
 import { usePageMeta } from "../lib/usePageMeta";
 import CurveWipe from "../components/CurveWipe";
 import Preloader from "../components/Preloader";
@@ -228,7 +228,7 @@ export default function MinimalHome() {
     title: "Portfolio | Jay Joshi",
     description: "Explore my projects, skills, and professional journey. Available for new opportunities and collaborations.",
     path: "/",
-    image: "https://www.bencodes.de/img/portfolio/landing.webp",
+    image: "/jay1.webp",
   });
 
   const [formStatus, setFormStatus] = useState("idle");
@@ -481,7 +481,7 @@ export default function MinimalHome() {
   }, [emailModalOpen, modalStatus]);
 
   // Clean mapped projects in minimal list style
-  const rows = projectsData.map((p, i) => ({
+  const rows = projectsSummary.map((p, i) => ({
     id: p.id,
     number: String(i + 1).padStart(2, "0"),
     title: p.title.replace(" - Secure Data Sanitization", "").replace(" - ", " ").replace("Real-Time AI Motion Detection & Tracking System", "AI Motion Tracker").replace("Abhisar: Groq-Powered LLM Product", "Abhisar"),
@@ -507,6 +507,7 @@ export default function MinimalHome() {
             alt=""
             width={1500}
             height={2000}
+            fetchpriority="high"
             decoding="async"
             style={{
               left: "50%",

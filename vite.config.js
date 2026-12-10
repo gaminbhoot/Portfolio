@@ -22,6 +22,7 @@ export default defineConfig({
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 10000000,
         globPatterns: ["**/*.{js,css,html,ico,svg,woff2}"],
+        globIgnores: ["**/Jay_Signature.svg"],
         navigateFallbackDenylist: [/^\/(?:[^/?]+\/)*[^/?]+\.[^/?]+(?:\?|$)/],
         runtimeCaching: [
           {
@@ -63,7 +64,6 @@ export default defineConfig({
         manualChunks: {
           "vendor-react": ["react", "react-dom", "react-router-dom"],
           "vendor-framer": ["framer-motion"],
-          "vendor-motion": ["gsap", "lenis"],
           "vendor-lucide": ["lucide-react"],
         },
       },

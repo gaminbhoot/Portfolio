@@ -1,14 +1,12 @@
 // src/data/projectsData.js
 
+import { projectsSummary } from "./projectsSummary.js";
+
+const summaryById = Object.fromEntries(projectsSummary.map((item) => [item.id, item]));
+
 export const projectsData = [
   {
-    id: "sysaware-ml-optimizer",
-    title: "SysAware ML Optimizer",
-    category: "Distributed Systems & Machine Learning",
-    year: "2026",
-    thumbnail: "/images/sysaware/thumb.webp",
-    heroImage: "/images/sysaware/hero.webp",
-    githubLink: "https://github.com/gaminbhoot/sysaware-ml-optimizer",
+    ...summaryById["sysaware-ml-optimizer"],
     
     summary: {
       tagline: "A distributed, hardware-aware ecosystem designed to dynamically profile, diagnose, and accelerate LLMs and deep learning models across CPU, GPU, Apple Silicon (MPS), and NPUs.",
@@ -84,14 +82,7 @@ export const projectsData = [
   },
 
   {
-    id: "octawipe",
-    title: "OctaWipe - Secure Data Sanitization",
-    category: "System Security / Data Sanitization",
-    year: "2025",
-    thumbnail: "/images/octawipe/thumb.webp",
-    heroImage: "/images/octawipe/hero.webp",
-    githubLink: "https://github.com/gaminbhoot/Octawipe",
-    prototypeLink: "https://octawipe.jayjoshi.online/",
+    ...summaryById["octawipe"],
 
     summary: {
       tagline: "Cross-platform data sanitization system with NIST/DoD compliance, bootable deployment, and blockchain-anchored verification certificates.",
@@ -205,14 +196,7 @@ export const projectsData = [
   },
 
   {
-    id: "abhisar-llm",
-    title: "Abhisar: Groq-Powered LLM Product",
-    category: "Full-Stack AI Product",
-    year: "2026",
-    thumbnail: "/images/abhisar/preview.webp",
-    heroImage: "/images/abhisar/hero.webp",
-    githubLink: "https://github.com/gaminbhoot/Abhisar",
-    prototypeLink: "https://abhisar.jayjoshi.online/",
+    ...summaryById["abhisar-llm"],
 
     summary: {
       tagline:
@@ -300,14 +284,7 @@ export const projectsData = [
   },
 
   {
-    id: "ai-motion-tracker",
-    title: "Real-Time AI Motion Detection & Tracking System",
-    category: "Computer Vision / Systems Engineering",
-    year: "2025",
-    thumbnail: "/images/ai-vision/thumb.webp",
-    heroImage: "/images/ai-vision/hero.webp",
-    githubLink: "https://github.com/gaminbhoot/surveillance-system",
-    prototypeLink: "https://surveillance-system.jayjoshi.online/",
+    ...summaryById["ai-motion-tracker"],
 
     summary: {
       tagline: "Real-time surveillance system combining YOLOv8 detection, Deep SORT tracking, and motion heatmap analytics deployed via Flask web interface.",

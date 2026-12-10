@@ -3,7 +3,22 @@ export default {
     darkMode: ["class"],
     content: [
     "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    "./src/main.jsx",
+    "./src/app.jsx",
+    "./src/context/**/*.jsx",
+    "./src/lib/**/*.js",
+    "./src/data/**/*.js",
+    "./src/components/MinimalLayout.jsx",
+    "./src/components/Preloader.jsx",
+    "./src/components/CurveWipe.jsx",
+    "./src/components/SiteSkeleton.jsx",
+    "./src/components/ScrollRail.jsx",
+    "./src/components/cursor/CustomCursor.jsx",
+    "./src/pages/MinimalHome.jsx",
+    "./src/pages/MinimalProject.jsx",
+    "./src/pages/Epoxy.jsx",
+    "./src/pages/Boost.jsx",
+    "./src/pages/NotFound.jsx",
   ],
   theme: {
   	extend: {

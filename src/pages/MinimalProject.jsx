@@ -136,7 +136,7 @@ export default function MinimalProject() {
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="mt-12 rounded-2xl overflow-hidden border border-white/10 bg-white/[0.03]"
         >
-          <img src={project.heroImage || project.thumbnail} alt={project.title} className="w-full h-auto object-cover" loading="eager" decoding="async" />
+          <img src={project.heroImage || project.thumbnail} alt={project.title} className="w-full h-auto object-cover" loading="eager" fetchpriority="high" decoding="async" />
         </motion.div>
 
         {/* Additional sections if any — minimal */}

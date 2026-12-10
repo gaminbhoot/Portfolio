@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
-import Lenis from "lenis";
-import CustomCursor from "./cursor/CustomCursor";
-import ScrollRail from "./ScrollRail";
+
+const CustomCursor = lazy(() => import("./cursor/CustomCursor"));
+const ScrollRail = lazy(() => import("./ScrollRail"));
 
 const homeSections = [
   { name: "Home", id: "hero" },
@@ -17,10 +17,35 @@ export default function MinimalLayout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isOverLightSection, setIsOverLightSection] = useState(false);
   const [konami, setKonami] = useState([]);
+  const [enableCursor, setEnableCursor] = useState(false);
+  const [enableScrollRail, setEnableScrollRail] = useState(false);
   const lenisRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = location.pathname === "/";
+
+  // Load desktop-only cursor and scroll rail chunks only when capability queries match
+  useEffect(() => {
+    const mqCursor = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const mqAnyHoverNone = window.matchMedia("(any-hover: none)");
+    const isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    const mqDesktopRail = window.matchMedia("(pointer: fine) and (hover: hover) and (min-width: 1024px)");
+
+    const updateCapabilities = () => {
+      setEnableCursor(mqCursor.matches && !mqAnyHoverNone.matches);
+      setEnableScrollRail(!isMobileUA && mqDesktopRail.matches);
+    };
+
+    updateCapabilities();
+    mqCursor.addEventListener("change", updateCapabilities);
+    mqAnyHoverNone.addEventListener("change", updateCapabilities);
+    mqDesktopRail.addEventListener("change", updateCapabilities);
+    return () => {
+      mqCursor.removeEventListener("change", updateCapabilities);
+      mqAnyHoverNone.removeEventListener("change", updateCapabilities);
+      mqDesktopRail.removeEventListener("change", updateCapabilities);
+    };
+  }, []);
 
   // Detect when scroll passes the dark hero section onto the light sections using cached geometry
   useEffect(() => {
@@ -90,7 +115,9 @@ export default function MinimalLayout({ children }) {
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let lenis = null;
+    let loadingLenis = false;
     let reqId = 0;
+    let cancelled = false;
 
     const stopRaf = () => {
       if (reqId) {
@@ -118,15 +145,22 @@ export default function MinimalLayout({ children }) {
       lenisRef.current = null;
     };
 
-    const setupLenis = () => {
-      if (motionQuery.matches || lenis) return;
-      lenis = new Lenis({
-        duration: 1.2,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-      });
-      lenisRef.current = lenis;
-      startRaf();
+    const setupLenis = async () => {
+      if (motionQuery.matches || lenis || loadingLenis || cancelled) return;
+      loadingLenis = true;
+      try {
+        const { default: Lenis } = await import("lenis");
+        if (cancelled || motionQuery.matches || lenis) return;
+        lenis = new Lenis({
+          duration: 1.2,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+        });
+        lenisRef.current = lenis;
+        startRaf();
+      } finally {
+        loadingLenis = false;
+      }
     };
 
     const onVisibilityChange = () => {
@@ -144,6 +178,7 @@ export default function MinimalLayout({ children }) {
     motionQuery.addEventListener("change", onMotionChange);
 
     return () => {
+      cancelled = true;
       document.removeEventListener("visibilitychange", onVisibilityChange);
       motionQuery.removeEventListener("change", onMotionChange);
       teardownLenis();
@@ -206,7 +241,11 @@ export default function MinimalLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-[var(--dark)] text-white selection:bg-white selection:text-black flex flex-col" style={{ backgroundColor: "var(--dark)" }}>
-      <CustomCursor />
+      {enableCursor && (
+        <Suspense fallback={null}>
+          <CustomCursor />
+        </Suspense>
+      )}
       <a href="#main" className="skip-link">Skip to main content</a>
 
       {/* Fixed menu button */}
@@ -347,8 +386,10 @@ export default function MinimalLayout({ children }) {
         </div>
       </div>
 
-      {isHome && (
-        <ScrollRail sections={homeSections} lenisRef={lenisRef} hidden={menuOpen} />
+      {isHome && enableScrollRail && (
+        <Suspense fallback={null}>
+          <ScrollRail sections={homeSections} lenisRef={lenisRef} hidden={menuOpen} />
+        </Suspense>
       )}
 
       <main id="main" className="flex-1">

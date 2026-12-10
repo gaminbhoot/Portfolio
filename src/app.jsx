@@ -1,21 +1,14 @@
-import React, { lazy, Suspense, useState, useEffect } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom';
 import MinimalLayout from "./components/MinimalLayout";
 import SiteSkeleton from "./components/SiteSkeleton";
 import { ThemeProvider } from "./context/ThemeContext";
+import MinimalHome from "./pages/MinimalHome";
 
-const SpeedInsights = lazy(() => import('@vercel/speed-insights/react').then(m => ({ default: m.SpeedInsights })));
-const MinimalHome = lazy(() => import("./pages/MinimalHome"));
 const MinimalProject = lazy(() => import("./pages/MinimalProject"));
 const Epoxy = lazy(() => import('./pages/Epoxy'));
 const Boost = lazy(() => import('./pages/Boost'));
 const NotFound = lazy(() => import('./pages/NotFound'));
-
-function useHasMounted() {
-  const [hasMounted, setHasMounted] = useState(false);
-  useEffect(() => setHasMounted(true), []);
-  return hasMounted;
-}
 
 function TokenRoute() {
   const params = useParams();
@@ -27,10 +20,6 @@ function TokenRoute() {
 }
 
 function AppContent() {
-  const hasMounted = useHasMounted();
-
-  if (!hasMounted) return null;
-
   return (
     <MinimalLayout>
       <Suspense fallback={<SiteSkeleton />}>
