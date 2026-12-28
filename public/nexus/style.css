@@ -56,7 +56,7 @@ h1{font-size:clamp(50px,8.4vw,124px);white-space:nowrap}
 [data-view=nexus] :is(#hero,#later,#back),[data-view=later] :is(#project,#choose,#hero),[data-view=vayu] :is(#project,#choose,#later),body:not([data-view=vayu]) :is(#trail,#tags,#notes){opacity:0!important;visibility:hidden!important}
 [data-view=later] #later{opacity:1;visibility:visible;transform:rotate(-1.2deg);transition-delay:0s}
 /* a quill, dipped in red over whatever can be clicked */
-html{--quill:url(quill.svg) 3 62;--dipped:url(quill-dipped.svg) 3 62;cursor:var(--quill),auto}
+html{--quill:url(quill.svg?2) 3 62;--dipped:url(quill-dipped.svg?2) 3 62;cursor:var(--quill),auto}
 a,button{cursor:var(--dipped),pointer}
 [hidden]{display:none}
 #contents{position:absolute;z-index:3;right:var(--r);top:var(--rip);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 24px;width:min(430px,calc(100% - var(--l) - var(--r) - 540px));transition:opacity .35s}
