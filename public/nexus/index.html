@@ -5,18 +5,12 @@
 <title>NEXUS field chart</title>
 <meta name="claude:search" content="The field chart of NEXUS, a search team of a drone, a rover and a mini rover. Choose a vehicle on a crumpled parchment map with pop-up mountains, castles and windmills. The drone, Vayu, hangs apart in a 3D exploded view and comes together as you scroll, until it flies away. Cartoon shading with black outlines and calligraphic type. The other chapters are not drawn yet.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.js"}}</script>
-<script>early = { vayu: fetch('vayu.json'), creases: fetch('creases.webp') } // ask for the big files before the scripts arrive</script>
-<link rel="modulepreload" href="main.js">
-<link rel="modulepreload" href="vendor/three.js">
-<link rel="modulepreload" href="parts.js">
-<link rel="modulepreload" href="ink.js">
-<link rel="modulepreload" href="map.js">
-<link rel="modulepreload" href="popups.js">
-<link rel="modulepreload" href="paper.js">
-<link rel="modulepreload" href="route.js">
-<link rel="modulepreload" href="unpack.js">
+<link rel="stylesheet" href="style-ODV6RTCM.css">
+<link rel="preload" href="fonts/almendra-sc.woff2" as="font" crossorigin>
+<link rel="preload" href="fonts/fell-italic.woff2" as="font" crossorigin>
+<link rel="preload" href="fonts/fondamento.woff2" as="font" crossorigin>
+<script>early = { vayu: fetch('vayu.json'), mini: fetch('mini.json'), creases: fetch('creases.webp') } // ask for the big files before the scripts arrive</script>
+<link rel="modulepreload" href="app-BO3MZ5DS.js">
 </head>
 <body data-view="nexus">
 <main id="track">
@@ -240,8 +234,8 @@
     </div>
   </section>
   <footer><a class="go" href="#" data-go="stage">Back to the vehicles</a><a class="go" href="#" data-in="vayu">Back to NEXUS</a><p>NEXUS is a student research project in robotics and artificial intelligence at Amity University, 2026 to 2027.</p></footer>
-  <i id="scout" aria-hidden="true"><img src="shots/vayu.webp" alt=""></i>
+  <i id="scout" aria-hidden="true"><img src="shots/vayu.webp" alt="" loading="lazy"></i>
 </div>
-<script type="module" src="main.js"></script>
+<script type="module" src="app-BO3MZ5DS.js"></script>
 </body>
 </html>
