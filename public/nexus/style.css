@@ -24,13 +24,13 @@ h1{font-size:clamp(50px,8.4vw,124px);white-space:nowrap}
 .note h2{font-size:clamp(36px,3.3vw,50px)}
 .note p{margin:12px 0 0}
 .note .place{font-family:Fondamento,Fell,cursive;font-style:normal;color:var(--red);font-size:20px;margin:0 0 8px;line-height:1.1}
-.note button,.note .go{display:inline-block;margin-top:18px;text-decoration:none;min-height:44px;padding:4px 20px 6px;border:2px solid var(--ink);border-radius:3px 9px 4px 11px;background:var(--red);color:#fff4d8;font:400 23px/1 "Almendra SC",Fell,serif;cursor:pointer}
+.note button,.note .go{display:inline-block;margin-top:18px;text-decoration:none;min-height:44px;padding:4px 20px 6px;border:2px solid var(--ink);border-radius:3px 9px 4px 11px;background:var(--red);color:#fff4d8;font:400 23px/1 "Almendra SC",Fell,serif;cursor:var(--dipped),pointer}
 .note button:hover,.note .go:hover{background:var(--ink)}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #tags span{position:absolute;left:0;top:0;z-index:1;font:20px/1 Fondamento,Fell,cursive;white-space:nowrap;padding:3px 8px 4px;background:var(--slip);border:1.5px solid var(--ink);border-radius:2px 7px 3px 8px;will-change:transform}
 #trail{position:absolute;z-index:3;left:var(--l);right:var(--r);bottom:var(--b);display:flex;justify-content:space-between}
 #trail::before{content:"";position:absolute;left:22px;right:22px;top:21px;border-top:3px dashed var(--ink);opacity:.55}
-#trail button{position:relative;width:44px;height:44px;flex:0 1 44px;padding:0;border:0;background:none;cursor:pointer;color:var(--ink)}
+#trail button{position:relative;width:44px;height:44px;flex:0 1 44px;padding:0;border:0;background:none;cursor:var(--dipped),pointer;color:var(--ink)}
 #trail svg{position:absolute;inset:0;margin:auto;width:26px;height:26px;overflow:visible}
 #trail path{fill:none;stroke:var(--ink);stroke-width:4.6;stroke-linecap:round}
 #trail circle{fill:var(--sheet);stroke:var(--ink);stroke-width:2.4}
@@ -55,6 +55,9 @@ h1{font-size:clamp(50px,8.4vw,124px);white-space:nowrap}
 #hero,#project,#choose,#trail,#back{transition:opacity .35s}
 [data-view=nexus] :is(#hero,#later,#back),[data-view=later] :is(#project,#choose,#hero),[data-view=vayu] :is(#project,#choose,#later),body:not([data-view=vayu]) :is(#trail,#tags,#notes){opacity:0!important;visibility:hidden!important}
 [data-view=later] #later{opacity:1;visibility:visible;transform:rotate(-1.2deg);transition-delay:0s}
+/* a quill, dipped in red over whatever can be clicked */
+html{--quill:url(quill.svg) 2 62;--dipped:url(quill-dipped.svg) 2 62;cursor:var(--quill),auto}
+a,button{cursor:var(--dipped),pointer}
 [hidden]{display:none}
 #contents{position:absolute;z-index:3;right:var(--r);top:var(--rip);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 24px;width:min(430px,calc(100% - var(--l) - var(--r) - 540px));transition:opacity .35s}
 #contents a{font:21px/1.2 Fondamento,Fell,cursive;color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--red);text-underline-offset:5px;padding:9px 0}
