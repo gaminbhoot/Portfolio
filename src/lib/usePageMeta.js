@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const SITE_URL = "https://jayjoshi.online";
+const SITE_URL = "https://www.jayjoshi.space";
 
 function toAbsoluteUrl(pathOrUrl = "/") {
   if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;

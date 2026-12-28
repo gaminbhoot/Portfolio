@@ -28,7 +28,7 @@ export const projectsSummary = [
     thumbnail: "/images/abhisar/preview.webp",
     heroImage: "/images/abhisar/hero.webp",
     githubLink: "https://github.com/gaminbhoot/Abhisar",
-    prototypeLink: "https://abhisar.jayjoshi.online/",
+    prototypeLink: "https://abhisar.jayjoshi.space/",
   },
   {
     id: "ai-motion-tracker",
@@ -38,6 +38,6 @@ export const projectsSummary = [
     thumbnail: "/images/ai-vision/thumb.webp",
     heroImage: "/images/ai-vision/hero.webp",
     githubLink: "https://github.com/gaminbhoot/surveillance-system",
-    prototypeLink: "https://surveillance-system.jayjoshi.online/",
+    prototypeLink: "https://surveillance-system.jayjoshi.space/",
   },
 ];
