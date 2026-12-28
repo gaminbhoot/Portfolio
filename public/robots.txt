@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /epoxy
 
-Sitemap: https://jayjoshi.online/sitemap.xml
+Sitemap: https://www.jayjoshi.space/sitemap.xml
