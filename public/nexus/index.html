@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEXUS field chart</title>
+<meta name="claude:search" content="The field chart of NEXUS, a search team of a drone, a rover and a mini rover. Choose a vehicle on a crumpled parchment map with pop-up mountains, castles and windmills. The drone, Vayu, hangs apart in a 3D exploded view and comes together as you scroll, until it flies away. Cartoon shading with black outlines and calligraphic type. The other chapters are not drawn yet.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.js"}}</script>
+<script>early = { vayu: fetch('vayu.json'), creases: fetch('creases.webp') } // ask for the big files before the scripts arrive</script>
+<link rel="modulepreload" href="main.js">
+<link rel="modulepreload" href="vendor/three.js">
+<link rel="modulepreload" href="parts.js">
+<link rel="modulepreload" href="ink.js">
+<link rel="modulepreload" href="map.js">
+<link rel="modulepreload" href="popups.js">
+<link rel="modulepreload" href="paper.js">
+<link rel="modulepreload" href="route.js">
+<link rel="modulepreload" href="unpack.js">
+</head>
+<body data-view="nexus">
+<main id="track">
+  <div id="stage">
+    <canvas id="paper" aria-hidden="true"></canvas>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <canvas id="edge" aria-hidden="true"></canvas>
+    <div id="tags" aria-hidden="true"></div>
+    <header id="project">
+      <h1>NEXUS</h1>
+      <p>A drone, a rover and a mini rover that search a place together, so that people do not have to go in blind.</p>
+    </header>
+    <nav id="contents" aria-label="On this page">
+      <a href="#goal" data-go="goal">The goal</a><a href="#meet" data-go="meet">Vayu</a><a href="#how" data-go="how">How it works</a><a href="#uses" data-go="uses">Uses</a><a href="#detectors" data-go="detectors">Detectors</a><a href="#control" data-go="control">Mission control</a><a href="#known" data-go="known">Claims and proof</a><a href="#status" data-go="status">Status</a>
+    </nav>
+    <nav id="choose" aria-label="Parts of the project">
+      <a href="#vayu"><i></i><b>Vayu</b><span>The eye in the air. 1.34 m across, it takes off straight up and then flies like a plane.</span></a>
+      <a href="#rover"><i></i><b>The rover</b><span>The base on wheels. It carries the laptop and the mini rover, and later Vayu too.</span></a>
+      <a href="#mini-rover"><i></i><b>The mini rover</b><span>The second look. 18 cm long, with radar, sonar and three microphones.</span></a>
+      <a href="#together" class="all"><b>All together</b><span>How the three share one search.</span></a>
+    </nav>
+    <header id="hero">
+      <h1>Vayu</h1>
+      <p>Scroll, and the drone gathers itself together.</p>
+    </header>
+    <section id="later" class="note">
+      <p class="place">Not charted yet</p>
+      <h2 id="later-name"></h2>
+      <p>We have not drawn this part of the chart. Check back later.</p>
+      <p id="facts"></p>
+      <a class="go" href="#vayu">See Vayu instead</a>
+    </section>
+    <a id="back" href="#">Back to NEXUS</a>
+    <p id="wait" role="status">Unrolling the chart</p>
+    <div id="notes"></div>
+    <nav id="trail" aria-label="Places on the chart"></nav>
+  </div>
+</main>
+<div id="more">
+  <svg id="route" aria-hidden="true"><path/><path/></svg>
+  <section class="leg" id="goal">
+    <h2>Send machines in first</h2>
+    <p class="lead">Some places are too large, too dangerous or too far away to search on foot. A drone sees a wide area, but its battery is soon empty and it misses what is hidden. A ground robot works for hours, but it sees little and gets stuck. NEXUS puts both in one team that shares one map and one mission.</p>
+    <ul class="goals">
+      <li><h3>Search more ground with fewer people</h3><p>One operator, one screen, three vehicles that divide the work between them.</p></li>
+      <li><h3>Say what was missed</h3><p>A report of finds is half an answer. NEXUS also names the places it could not see well.</p></li>
+      <li><h3>Stay within reach</h3><p>Low-cost vehicles, open tools, and one ordinary gaming laptop for all the heavy computing.</p></li>
+      <li><h3>Change the job, keep the team</h3><p>A mission is a short order, not a new program. New vehicles and sensors can join later.</p></li>
+    </ul>
+    <div class="band" aria-hidden="true"><i data-art="peakA"></i><i data-art="pines"></i><i data-art="peakC"></i><i data-art="wood"></i><i data-art="house"></i><i data-art="grove"></i><i data-art="peakB"></i><i data-art="pines"></i></div>
+  </section>
+  <section class="leg" id="why">
+    <h2>An empty map is not an empty field</h2>
+    <div class="two">
+      <div>
+        <p>This is the idea behind the project. A drone flies over a field and marks nobody. The field may be empty. Somebody may also lie under a bush, or look too small in the picture. On the map, both look the same.</p>
+        <p>So NEXUS keeps a second map, of what it may have missed and why. If people look too small, fly lower. If they are hidden, flying lower hardly helps, and somebody has to look from the ground.</p>
+      </div>
+      <figure class="chart">
+        <h3>People found in one drone picture</h3>
+        <p class="hand">In plain view</p>
+        <ul class="bars"><li style="--v:71%"><span>Small in the picture</span><b>71%</b></li><li style="--v:89%"><span>Twice as large</span><b>89%</b></li></ul>
+        <p class="hand">More than half hidden</p>
+        <ul class="bars"><li style="--v:34%"><span>Small in the picture</span><b>34%</b></li><li style="--v:45%"><span>Twice as large</span><b>45%</b></li></ul>
+        <figcaption>Measured with our detector on 548 public drone pictures (VisDrone).</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="leg" id="meet">
+    <h2>Meet Vayu</h2>
+    <div class="two">
+      <div>
+        <p class="lead">Vayu is the drone of the team, named after the wind. It rises like a helicopter and travels like a plane, so it needs no runway and still covers a wide area.</p>
+        <p>Three propellers lift it. For fast flight, the front two tilt forward and pull, the rear one stops, and the wings carry the weight. To land, it does the same in reverse.</p>
+        <a class="go" href="#vayu">Take it apart</a>
+      </div>
+      <i class="portrait" data-art="vayu"></i>
+    </div>
+    <ul class="goals">
+      <li><h3>Printed, not bought</h3><p>The airframe is 1.34 m wide and 1.05 m long. It is 3D printed in sections that slide onto one line, so a broken part can be printed again.</p></li>
+      <li><h3>Its own pilot</h3><p>A flight controller keeps it steady and GPS tells it where it is. ArduPilot is planned as the autopilot, so that it can fly a search by itself.</p></li>
+      <li><h3>Eyes for the team</h3><p>The camera sends its picture to the laptop on the rover. The detector runs there, which keeps Vayu light.</p></li>
+      <li><h3>Two ways to talk</h3><p>Video goes over a fast link. Position and orders go over LoRa radio, which is slow but reaches far.</p></li>
+    </ul>
+    <p class="hand">Vayu has not flown a search yet. Its missions have been tested in simulation.</p>
+  </section>
+  <section class="leg" id="how">
+    <h2>How one search goes</h2>
+    <p class="intro">So far, a whole search runs in simulation. This is the plan for the real vehicles too.</p>
+    <ol class="trek">
+      <li><i data-art="rover"></i><div><h3>Mark the place</h3><p>You choose what to look for and draw the area on a map. The rover drives there and is the base.</p></div></li>
+      <li><i data-art="vayu"></i><div><h3>Vayu flies</h3><p>It flies lane after lane at the height that suits the search, and pins what it finds.</p></div></li>
+      <li><i data-art="check"></i><div><h3>A person checks</h3><p>With real vehicles, no rover moves until a person has confirmed the find.</p></div></li>
+      <li><i data-art="doubt"></i><div><h3>NEXUS doubts itself</h3><p>It works out where somebody could have been missed, and why: too small, or hidden.</p></div></li>
+      <li><i data-art="mini"></i><div><h3>The mini rover looks</h3><p>It drives to doubtful finds and hidden places, as far as its battery allows.</p></div></li>
+      <li><i data-art="report"></i><div><h3>The report</h3><p>It lists every find, and every place that still was not seen well enough.</p></div></li>
+    </ol>
+  </section>
+  <section class="leg" id="uses">
+    <h2>What it can be used for</h2>
+    <ul class="uses">
+      <li><i class="lost" data-art="peakB"><svg class="life" viewBox="0 0 200 176"><circle class="ring" cx="196" cy="124" r="40"/><path class="steps" d="M88 166q30-14 48-5t38-6"/><g class="hiker"><path d="M194 134l-9 21M194 134l10 21M194 112l-13 12"/><path class="wave" d="M194 112l15-17"/><path class="coat" d="M187 110h14l3 25h-20z"/><circle cx="194" cy="98" r="9"/></g></svg></i><h3>A missing person</h3><p class="hand">For rescue teams</p><p>Somebody is lost in hills or woods. Vayu covers the open ground, and the mini rover looks where trees hide the view. The goal is to find at least 80% of the people in the area.</p><p class="state">Works in simulation</p></li>
+      <li><i class="flood" data-art="ruin"><svg class="life" viewBox="0 0 200 176"><g class="water"><path d="M-120 150q10-9 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V190H-120z"/><path class="front" d="M-120 160q10-8 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V190H-120z"/></g><g class="plank"><path d="M133 151l40-7 2 8-40 7z"/><path d="M140 153l28-5"/></g></svg></i><h3>After a flood</h3><p class="hand">For relief teams</p><p>Which streets are under water, and who is still out there? Two of our detectors learned to mark flooded ground and people in water.</p><p class="state">Detectors trained</p></li>
+      <li><i class="blaze" data-art="pines"><svg class="life" viewBox="0 0 200 176"><circle class="smoke" style="--d:0s;--x:14px" cx="82" cy="62" r="11"/><circle class="smoke" style="--d:-1.3s;--x:22px" cx="96" cy="62" r="14"/><circle class="smoke" style="--d:-2.6s;--x:8px" cx="112" cy="62" r="10"/><circle class="smoke" style="--d:-3.6s;--x:18px" cx="90" cy="62" r="13"/><g class="flame" style="--d:0s;transform-origin:62px 104px"><path d="M62 104c-17 -3 -15 -20 -4 -42c2 12 8 12 9 2c15 14 14 36 -5 41z"/><path class="core" d="M62 102c-8 -3 -8 -12 0 -22c8 10 8 19 0 22z"/></g><g class="flame" style="--d:-0.35s;transform-origin:126px 100px"><path d="M126 100c-19 -4 -17 -23 -5 -48c2 13 10 13 10 2c17 15 15 40 -6 46z"/><path class="core" d="M126 98c-10 -4 -9 -13 0 -25c10 11 9 21 0 25z"/></g><g class="flame" style="--d:-0.7s;transform-origin:95px 84px"><path d="M95 84c-25 -5 -22 -30 -6 -62c2 18 12 18 14 2c22 20 20 52 -8 60z"/><path class="core" d="M95 82c-12 -5 -11 -18 0 -32c12 15 11 28 0 32z"/></g></svg></i><h3>Smoke and fire</h3><p class="hand">For fire watch</p><p>Our general detector knows smoke and fire among 86 kinds of things, so a patrol can notice both while it looks for something else.</p><p class="state">Detector trained</p></li>
+      <li><i data-art="castle2"></i><h3>Scouting ahead</h3><p class="hand">For security and vehicle search</p><p>Vehicles are easier to find than people, so Vayu can fly higher and cover more. The goal is 90%, with every place on the map.</p><p class="state">Works in simulation</p></li>
+      <li><i data-art="mill"></i><h3>Checking a site</h3><p class="hand">For inspectors</p><p>Damage on a roof, or something left on a track. Vayu takes the wide view first, then a close picture of each find.</p><p class="state">Planned</p></li>
+      <li><i data-art="grove"></i><h3>Counting wildlife</h3><p class="hand">For nature reserves</p><p>Animals are counted from a distance. For this order, the vehicles keep away from what they find.</p><p class="state">Planned</p></li>
+    </ul>
+  </section>
+  <section class="leg" id="detectors">
+    <h2>One generalist, and specialists</h2>
+    <div class="two">
+      <div>
+        <p>The generalist knows 86 kinds of things, from people and cars to smoke and fire. It is planned as the standard detector on every drone.</p>
+        <p>Some missions need a sharper eye. For those, we train specialists. Each one starts from the generalist and learns a single task.</p>
+        <ul class="ticks">
+          <li><b>Hidden people.</b> Finds people who are small, far away or half covered</li>
+          <li><b>Water rescue.</b> Found 67% of the swimmers in videos that were new to it</li>
+          <li><b>Floods.</b> Marks the flooded area, not just single things</li>
+          <li><b>Landslides.</b> Marks where a slope has come down. Its independent test is still to come</li>
+        </ul>
+      </div>
+      <figure class="chart">
+        <h3>People found in the outdoors</h3>
+        <ul class="bars"><li style="--v:17%"><span>Generalist</span><b>17%</b></li><li style="--v:35%"><span>People specialist</span><b>35%</b></li></ul>
+        <figcaption>13,175 public pictures of 31 people (NOMAD). The specialist had learned from 15 other people in the same collection. It also makes about twice as many false marks.</figcaption>
+      </figure>
+    </div>
+    <p class="hand">Today, a person picks the detector. Later, the mission is to choose it. No mission has used a specialist yet.</p>
+  </section>
+  <section class="leg" id="control">
+    <h2>Mission control</h2>
+    <div class="two wide">
+      <div>
+        <p>One screen for all three vehicles. It plans the search, shows what each vehicle sees, and asks a person one clear question at a time.</p>
+        <ul class="ticks">
+          <li>Draw the area, set the height, and see flight time and battery use before the start</li>
+          <li>Mark places where no vehicle may go, or only the mini rover</li>
+          <li>Stop all vehicles with one button</li>
+          <li>Replay every search, and hand the finds to a rescue team as GPX, CSV or GeoJSON</li>
+        </ul>
+        <p class="hand">Tested in simulation, not yet on real vehicles.</p>
+      </div>
+      <div class="photos">
+        <figure><img src="shots/sighting.webp" width="1280" height="800" loading="lazy" alt="Mission control asks: Is this a person? The drone is 93% sure. Buttons: No, dismiss, and Send the mini rover. Beside it, a map with the searched area in blue."><figcaption>A find. The operator decides.</figcaption></figure>
+        <figure><img src="shots/plan.webp" width="1280" height="800" loading="lazy" alt="The plan of a search: an area of 180 by 130 metres, 11 lanes, 20 metres high, about 3 minutes, with two no-go areas and one area for the mini rover only."><figcaption>A search of 180 by 130 metres, planned.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section class="leg" id="inside">
+    <h2>Who decides what</h2>
+    <p class="intro">Inside, NEXUS is a team too. Each software agent answers a single question, and all of them share one mission state. They follow fixed rules, so every decision can be traced.</p>
+    <ul class="agents">
+      <li><p class="ask">Which height finds the most?</p><p><b>The planner</b> compares single flights before the start and takes the shortest that reaches the goal.</p></li>
+      <li><p class="ask">What is that, and where?</p><p><b>Perception</b> finds and follows targets in the video. Three sure pictures make a sure find.</p></li>
+      <li><p class="ask">What may we have missed?</p><p><b>The judge</b> works out for every spot how likely a miss was, from size and hiding.</p></li>
+      <li><p class="ask">Who looks again?</p><p><b>The allocator</b> gives the mini rover one list of stops that it can reach and return from.</p></li>
+      <li><p class="ask">Is this safe?</p><p><b>The guard</b> checks battery, link and obstacles. It can refuse an order from any of the others.</p></li>
+    </ul>
+    <p class="hand">On a laptop with an RTX 3050, the detector needs about 8 ms for a picture (640 pixels, half precision). A new one arrives every 67 ms.</p>
+    <div class="band" aria-hidden="true"><i data-art="wood"></i><i data-art="house"></i><i data-art="mill"></i><i data-art="grove"></i><i data-art="castle2"></i><i data-art="pines"></i><i data-art="hill"></i><i data-art="church"></i></div>
+  </section>
+  <section class="leg" id="known">
+    <h2>What we claim, and how we know</h2>
+    <ul class="claims">
+      <li><h3>A mini rover makes the report far more complete</h3><p>With it, 74% of the people were in the final report instead of 41%. Mostly, it confirmed finds that the drone was unsure about.</p><p class="limit">Simulated missions on 200 fields. We assume that the rover finds 90% of the people near its stops.</p></li>
+      <li><h3>Training for hidden people pays off</h3><p>A specialist found 35% of all people in outdoor pictures. Our general detector found 17%.</p><p class="limit">13,175 public pictures of 31 people. The specialist also makes about twice as many false marks.</p></li>
+      <li><h3>One good flight beats a high one with second looks</h3><p>A high flight with lower second looks never found more people than one flight of the same length.</p><p class="limit">300 calculated fields.</p></li>
+      <li><h3>A small rover can find its own way</h3><p>It reached 219 of 300 goals by itself on rough and flat ground.</p><p class="limit">Physics simulator, first mini rover, with a depth camera. The new one has none yet.</p></li>
+      <li><h3>A team must test its own estimate</h3><p>Outdoors, our estimate promised that 45% of the people would be found. It was 16%. Such an estimate only counts where it was checked.</p><p class="limit">The same 31 people, with our first detector.</p></li>
+    </ul>
+    <p class="hand">These numbers come from public pictures, calculation and simulation. None was measured with our real vehicles yet.</p>
+  </section>
+  <section class="leg" id="status">
+    <h2>Where the project stands</h2>
+    <div class="cols">
+      <div><h3>Done</h3><ul><li>A detector for 86 kinds of things, and specialists for hidden people, water rescue, floods and landslides</li><li>The planner, and the map of what may be missed</li><li>A small quadcopter of ours flew by itself over a campus, up to about 120 m high. The detector then searched its video</li></ul></div>
+      <div><h3>Works in simulation</h3><ul><li>Whole searches, from one command to the report</li><li>Mission control with all three vehicles</li><li>The first mini rover, driving by itself</li></ul></div>
+      <div><h3>Still ahead</h3><ul><li>Field tests with volunteers in the open, in bushes and under trees</li><li>The new mini rover, driving on its own</li><li>Vayu landing, locking and charging on the rover</li></ul></div>
+    </div>
+  </section>
+  <footer><a class="go" href="#" data-go="stage">Back to the vehicles</a><p>NEXUS is a student research project in robotics and artificial intelligence at Amity University, 2026 to 2027.</p></footer>
+  <i id="scout" data-art="vayu" aria-hidden="true"></i>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

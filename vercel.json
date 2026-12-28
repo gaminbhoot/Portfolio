@@ -59,6 +59,13 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/nexus",
+      "destination": "/nexus/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!robots.txt|sitemap.xml|manifest.webmanifest|sw.js|workbox-.*\\.js|registerSW.js|jay-joshi-resume\\.pdf).*)",
