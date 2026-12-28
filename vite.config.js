@@ -22,7 +22,7 @@ export default defineConfig({
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 10000000,
         globPatterns: ["**/*.{js,css,html,ico,svg,woff2}"],
-        globIgnores: ["**/Jay_Signature.svg", "nexus/**"],
+        globIgnores: ["**/Jay_Signature.svg"],
         navigateFallbackDenylist: [/^\/nexus(?:\/|$)/, /^\/(?:[^/?]+\/)*[^/?]+\.[^/?]+(?:\?|$)/],
         runtimeCaching: [
           {

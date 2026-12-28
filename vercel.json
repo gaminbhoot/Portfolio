@@ -61,8 +61,13 @@
   ],
   "redirects": [
     {
-      "source": "/nexus",
-      "destination": "/nexus/",
+      "source": "/nexus/",
+      "destination": "https://nexus.jayjoshi.space/",
+      "permanent": false
+    },
+    {
+      "source": "/nexus/:path*",
+      "destination": "https://nexus.jayjoshi.space/:path*",
       "permanent": false
     }
   ],
