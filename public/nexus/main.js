@@ -7,7 +7,7 @@ import { Ink, toon } from './ink.js';
 import { fit, measure, WHOLE } from './fit.js';
 import { age, creases } from './paper.js';
 import { route } from './route.js';
-import { card, cutOut } from './popups.js';
+import { card } from './popups.js';
 import { chart, gusts, wayX, WIND } from './map.js';
 
 const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,7 +29,7 @@ const STOPS = [
   { t: 1, short: 'Airframe', place: "Shipwright's Yard", name: 'Airframe', text: 'Hull, wings and V\u2011tail are printed in sections. They slide onto one line and lock at the root.' },
   { t: 2, short: 'Electronics', place: "Commander's Keep", name: 'Electronics', text: 'The controller flies, and the ESCs drive the motors. GPS finds the place, LoRa reports far, and the VTX sends what the camera sees.' },
   { t: 3, short: 'Power', place: 'Powder Store', name: 'Power', text: 'The battery goes far forward to balance the tail. Two motors stand on tilting mounts at the front, one at the back.' },
-  { t: 4.05, short: 'Take-off', place: 'The Long Field', name: 'It flies', text: 'Three propellers lift it straight up. Then the front two tilt forward, the rear one stops, and the wings take over.' },
+  { t: 4.05, short: 'Take-off', place: 'The Long Field', name: 'It flies', text: 'Three propellers lift it straight up. Then the front two tilt forward, the rear one stops, and the wings take over. Scroll on to read about Vayu.' },
 ];
 const END = 4.7, wayZ = (t) => -8 + t * 29, LOW = -9;
 
@@ -42,16 +42,14 @@ marks.forEach((b, i) => { b.onclick = () => go(STOPS[i].t); });
 $('again').onclick = () => go(0);
 
 const path = route($('more'), $('route'), $('scout')); $('stage').addEventListener('laid', path);
-age($('stage'), $('paper'), $('edge'), $('more'));
-document.querySelectorAll('[data-go]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); $(a.dataset.go).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }; });
-const art = (kind, canvas) => document.querySelectorAll(`[data-art="${kind}"]`).forEach((i) => { // a copy, no larger than it is shown
-  let copy = canvas; const want = (i.offsetWidth || 300) * 2;
-  do { const from = copy, k = Math.min(1, Math.max(0.5, want / from.width)); copy = document.createElement('canvas'); copy.width = from.width * k; copy.height = from.height * k; copy.getContext('2d').drawImage(from, 0, 0, copy.width, copy.height); } while (copy.width > want + 1); // by halves, which keeps lines clean
-  i.querySelector('canvas')?.remove(); i.prepend(copy);
-});
+const lay = age($('stage'), $('paper'), $('edge'), $('more'));
+document.querySelectorAll('[data-go]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); $(a.dataset.go).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: a.dataset.go === 'choose' ? 'nearest' : 'start' });
+  if (a.dataset.go === 'choose' && !calm) document.querySelectorAll('#choose b').forEach((b, i) => b.animate({ scale: [1, 1.12, 1] }, { duration: 420, delay: i * 130, easing: 'ease-in-out' })); // they are already in sight, so point at them
+ }; });
+document.querySelectorAll('[data-like]').forEach((i) => i.replaceWith(document.querySelector(`.${i.dataset.like}`).cloneNode(true))); // the same picture on another page
 const show = () => { // the words of a view; the frame moves the vehicles
   view = viewNow(); document.body.dataset.view = LATER[view] ? 'later' : view; if (LATER[view]) [$('later-name').textContent, $('facts').textContent] = LATER[view];
-  $('track').style.height = view === 'vayu' ? `${END * 100 + 100}vh` : ''; scrollTo(0, 0);
+  $('track').style.height = view === 'vayu' ? `${END * 100 + 100}vh` : ''; scrollTo(0, 0); lay();
 };
 show();
 start().catch((e) => { console.error(e); document.body.classList.add('still'); $('wait').textContent = 'The 3D view could not open here, so this is the written chart.'; });
@@ -185,13 +183,13 @@ async function start() {
   const inside = items.filter((it) => it.show && it.home.y < 1 && it.o.parent === craft && !bells.some((b) => b[0] === it) && it.b < 1 && it.home.z !== 5.02 && it.home.z > 0);
   const pos = V(), q = new T.Quaternion(), want = V(), q2v = V(), side = V(), up = V(), fwd = V(), e = new T.Euler(), q2 = new T.Quaternion(), RAD = Math.PI / 180;
   resize(); new ResizeObserver(() => { resize(); wake(); }).observe($('stage')); $('stage').addEventListener('laid', () => { resize(); wake(); }); document.fonts.ready.then(resize);
-  let t = scrollY / room() * END, before = 0, born = 0, turn = 0, rear = 0, now = 0, busy = 0, frames = 0, running = false, settled = false, pictured = false, seen = true, last = 0, slow = 0.016, changed = 0;
+  let t = scrollY / room() * END, before = 0, born = 0, turn = 0, rear = 0, now = 0, busy = 0, frames = 0, running = false, settled = false, seen = true, last = 0, slow = 0.016, changed = 0;
   const frame = (ms) => {
     // Full speed only while something really moves. Hanging in the air needs 24 pictures a second, flight 30, and a page left alone none.
     const goal = view === 'vayu' ? clamp(scrollY / room()) * END : 0, real = ms / 1000, moving = Math.abs(goal - t) > 4e-4 || now - born < 4.2 || !settled;
     if (moving) busy = real;
     if (real - before < (moving ? 1 / 62 : t > 3.4 ? 1 / 31 : 1 / 24.5) - 0.002) return;
-    if (real - busy > (calm ? 0.5 : 25) && (pictured || view !== 'nexus') || (!seen && pictured)) { running = false; renderer.setAnimationLoop(null); return; } // nothing is drawn while the reader is further down, or gone
+    if (real - busy > (calm ? 0.5 : 25) || !seen) { running = false; renderer.setAnimationLoop(null); return; } // nothing is drawn while the reader is further down, or gone
     const dt = Math.min(0.4, real - before); before = real; now += dt; born ||= now; t = calm ? goal : t + (goal - t) * (1 - Math.exp(-dt * 8));
     const drift = calm ? 0 : 1, early = span(t, 0.02, 0.4), open = calm ? 1 : Math.max(early, ease((now - born - 0.2) / 2)), rise = calm ? 1 : Math.max(early, ease((now - born - 0.9) / 1.7)); // scrolling finishes the unfolding
 
@@ -213,17 +211,6 @@ async function start() {
     pace(moving, real);
     ink.draw(scene, camera, 11);
     words(rise);
-    if (!pictured && view === 'nexus' && hub === 1 && settled && now - born > 4.6) picture(v);
-  };
-
-  // Photographs the three vehicles without the chart, for the page below.
-  const picture = (v) => {
-    pictured = true; const hidden = [map.group, prints, shade], c = renderer.domElement, k = c.width / W; hidden.forEach((o) => { o.visible = false; }); ink.draw(scene, camera, 11);
-    for (const [name, s] of Object.entries(stand)) {
-      const [l, r, t0, b] = s.box, pad = 12, w = r - l + 2 * pad, h = b - t0 + 2 * pad, one = document.createElement('canvas'); one.width = w * k; one.height = h * k;
-      one.getContext('2d').drawImage(c, (l - pad) * k, (t0 - pad) * k, w * k, h * k, 0, 0, w * k, h * k); art(name, cutOut(one, 26 * k));
-    }
-    hidden.forEach((o) => { o.visible = true; }); ink.draw(scene, camera, 11);
   };
 
   // Goes from one view to the next: hub is 0 when Vayu hangs apart in its own view, and 1 when it is whole.
@@ -338,7 +325,7 @@ async function start() {
   const wake = () => { busy = performance.now() / 1000; if (!running && seen) { running = true; before = busy - 0.03; renderer.setAnimationLoop(frame); } };
   for (const n of ['scroll', 'pointermove', 'pointerdown', 'keydown', 'resize', 'focus']) addEventListener(n, wake, { passive: true });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe($('stage'));
-  setTimeout(() => { for (const i of document.querySelectorAll('[data-art]')) if (!stand[i.dataset.art]) i.prepend(card(i.dataset.art, 360)); }, 600);
+  setTimeout(() => { for (const i of document.querySelectorAll('[data-art]')) i.prepend(card(i.dataset.art, 360)); }, 600);
   addEventListener('hashchange', () => { show(); resize(); wake(); });
   wake();
   $('wait').remove();

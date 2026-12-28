@@ -114,7 +114,7 @@ export function card(kind, size) {
   const c = one.getContext('2d'); c.translate(size / 2, size - 0.3 * u); c.scale(u, u); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = INK; DRAW[kind](c);
   return kind === 'wave' || kind === 'birds' ? one : cutOut(one, u);
 }
-export function cutOut(one, u) {
+function cutOut(one, u) {
   const all = document.createElement('canvas'); all.width = one.width; all.height = one.height; const out = all.getContext('2d');
   for (const [r, tint] of [[0.17, INK], [0.11, '#f8ebcb']]) {
     const cut = document.createElement('canvas'); cut.width = one.width; cut.height = one.height; const k = cut.getContext('2d');

@@ -117,6 +117,7 @@ export const creases = (self.early?.creases || fetch('creases.webp')).then((r) =
 
 // Lays the sheet under the stage and under the page below it, `more`. Everything on it is placed with the --l, --r, --t, --b
 // that this sets, so nothing ever leaves the parchment. Tells the stage with 'laid'.
+// Returns the function that lays it, for a page that has just changed.
 export function age(stage, paper, edge, more) {
   let size = '', wait, relief = null, below = [], tile = '';
   const draw = () => {
@@ -131,6 +132,7 @@ export function age(stage, paper, edge, more) {
     stage.dispatchEvent(new Event('laid'));
   };
   const spread = () => { const W = stage.clientWidth, H = stage.clientHeight, two = document.createElement('canvas'); sheet(two, W, Math.max(W, H) * 1.04, relief, true, H, H); two.toBlob((b) => { URL.revokeObjectURL(tile); tile = URL.createObjectURL(b); more.style.setProperty('--parchment', `url(${tile})`); }, 'image/jpeg', 0.86); };
-  draw(); const watch = new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(draw, 140); }); watch.observe(stage); watch.observe(more);
+  const watch = new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(draw, 140); }); watch.observe(stage); watch.observe(more);
   creases.then((picture) => { relief = picture; sheet(paper, stage.clientWidth, stage.clientHeight, relief, more.offsetHeight > 0); if (more.offsetHeight) spread(); }).catch((e) => console.warn('creases.webp', e));
+  return draw;
 }
