@@ -18,7 +18,7 @@ export const projectsSummary = [
     thumbnail: "/images/octawipe/thumb.webp",
     heroImage: "/images/octawipe/hero.webp",
     githubLink: "https://github.com/gaminbhoot/Octawipe",
-    prototypeLink: "https://octawipe.jayjoshi.online/",
+    prototypeLink: "https://octawipe.jayjoshi.space/",
   },
   {
     id: "abhisar-llm",
